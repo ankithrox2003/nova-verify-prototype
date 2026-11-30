@@ -2,6 +2,8 @@
 
 Two static pages for the Nova Benefits founder's-office assignment, Renewal Rush 45K. GitHub Pages serves them from the `main` branch, root folder. There is no build step.
 
+Live: https://ankithrox2003.github.io/nova-verify-prototype/ and /tracker/
+
 ## Employee verification
 
 https://ankithrox2003.github.io/nova-verify-prototype/
