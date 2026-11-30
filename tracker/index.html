@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3864">
+<title>Pipeline Ageing Tracker · Nova Renewal Rush</title>
+<meta name="description" content="Ops command center for Renewal Rush 45K. Same day-by-day capacity model as the sheet, with ageing, thresholds and the action each one triggers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3864'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span><span class="mark">N</span> Nova Benefits · Ops</span><span id="mode">Plan</span></div>
+    <h1>Pipeline Ageing Tracker</h1>
+    <p class="why">The miss is a validation-capacity problem in the 18–27 Mar crunch, so the ops lead needs a daily signal that says hire, add a Sunday shift, or chase HR while there is still time to act.</p>
+    <div class="toplinks">
+      <a data-back href="../index.html">Employee verification prototype</a>
+      <a href="#inputs">Edit inputs</a>
+    </div>
+  </header>
+  <p id="error" class="banner" hidden></p>
+  <div id="warnings"></div>
+  <section id="kpis" aria-live="polite"></section>
+  <p id="key-dates" class="meta"></p>
+  <h2>Pipeline on this day</h2>
+  <section class="card" id="scrub">
+    <div class="scrub-top">
+      <button type="button" class="step" id="asof-prev" aria-label="Previous day">‹</button>
+      <div class="scrub-mid">
+        <div class="kicker">As of</div>
+        <div id="asof-label" class="asof-label">Mon 22 Mar 2027</div>
+        <input id="asof-date" type="date" min="2027-02-15" max="2027-04-01" value="2027-03-22" aria-label="As-of date">
+      </div>
+      <button type="button" class="step" id="asof-next" aria-label="Next day">›</button>
+    </div>
+    <input id="asof" type="range" min="0" max="45" value="35" aria-label="Scrub the as-of day from 15 Feb to 1 Apr 2027">
+    <div class="scrub-scale"><span id="scrub-start">15 Feb</span><span id="scrub-end">1 Apr</span></div>
+    <p class="hint" id="scrub-note"></p>
+  </section>
+  <section id="actions"></section>
+  <section id="stages"></section>
+  <section id="metrics"></section>
+  <section id="chart-card"></section>
+  <section id="split"></section>
+  <section id="daily"></section>
+  <h2 id="inputs">Inputs</h2>
+  <p class="hint">Every number the model uses is here, set to the plan. Change one and the deadline outcome, the pipeline and the colours update together. Reset to plan restores the sheet defaults. Baseline turns hiring, the template and automation off and leaves everything else as you set it.</p>
+  <div class="btnrow">
+    <button type="button" class="primary" id="reset-plan">Reset to plan</button>
+    <button type="button" id="baseline-btn">Baseline (no levers)</button>
+  </div>
+  <div id="form-fields"></div>
+  <h2>Assumptions</h2>
+  <ul id="assumptions">
+    <li>One record is one life. The queue is one pile: the error share of what is processed today equals the error share of the pile.</li>
+    <li>Corrected records come back clean unless you set an error rate on them. They rejoin on the return day, including Sunday, and wait for the next working day to be validated.</li>
+    <li>Ops works Monday to Saturday. The automation build also runs Monday to Saturday, starts on the request date or 1 Mar (whichever is later), and takes 10 of those days. It ignores the Sunday switch.</li>
+    <li>An e-card dated on the deadline counts. Contract staff are paid per working day from the first productive day through 31 Mar, including ramp days at half output.</li>
+    <li>Insurer on the client row is a label. The model uses one endorsement time and one e-card time for everyone.</li>
+  </ul>
+  <footer class="site"><a data-back href="../index.html">Employee verification prototype</a></footer>
+</div>
+<noscript><p style="padding:16px">This tracker needs JavaScript. It runs entirely in the browser; nothing is uploaded.</p></noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

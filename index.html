@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235b3df5'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#5b3df5">
+<title>CardCheck - get your health e-card ready (demo)</title>
+<meta name="description" content="Prototype: employees check their own details and add family before HR sends data to the insurer. Dummy data only.">
+<style>
+:root{--brand:#5b3df5;--brand2:#ff7a59;--ink:#1d1b2f;--muted:#6b6880;--bg:#f5f3ff;--card:#fff;--ok:#12b76a;--warn:#f79009;--bad:#e5484d;--r:18px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{max-width:460px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom));position:relative}
+.foot{text-align:center;font-size:12px;padding:8px 0 2px}
+.foot a{color:#6b6880;text-decoration:none}
+header.hero{background:linear-gradient(135deg,var(--brand),#8f6bff 60%,var(--brand2));color:#fff;padding:22px 20px 56px;border-radius:0 0 28px 28px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.2px}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px}.logo i{font-style:normal;background:#fff;color:var(--brand);border-radius:9px;width:28px;height:28px;display:grid;place-items:center;font-size:16px}
+.demo{font-size:11px;background:rgba(255,255,255,.22);padding:4px 8px;border-radius:999px;font-weight:600}
+.hero h1{font-size:25px;line-height:1.2;margin:18px 0 6px}.hero p{margin:0;opacity:.92;font-size:15px}
+.wrap{padding:0 16px;margin-top:-40px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:0 6px 24px rgba(40,20,120,.08);margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 4px}.card h3{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;font-size:16px;padding:13px 14px;border:1.5px solid #e4e1f5;border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,61,245,.15)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none}
+.btn.primary{background:var(--brand);color:#fff}.btn.primary:active{transform:scale(.99)}
+.btn.ghost{background:#efecff;color:var(--brand)}.btn.wa{background:#25d366;color:#fff}.btn.small{padding:9px 12px;font-size:14px;width:auto;border-radius:10px}
+.btn.danger{background:#fff0f0;color:var(--bad)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#efecff;color:var(--brand)}
+.pill.ok{background:#e7f8ef;color:#067647}.pill.warn{background:#fff4e5;color:#b54708}.pill.bad{background:#ffeceb;color:#b42318}
+.proof{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),#ebe8fb 0);display:grid;place-items:center;flex:none}
+.ring b{background:#fff;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+.bar{height:10px;background:#ebe8fb;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#4ade80);border-radius:999px}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0eefa}.list li:last-child{border-bottom:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:15px}
+.grow{flex:1;min-width:0}.grow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grow span{font-size:13px;color:var(--muted)}
+.steps{display:flex;gap:6px;margin:0 0 14px}.steps i{flex:1;height:5px;border-radius:999px;background:#e4e1f5}.steps i.on{background:var(--brand)}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 10px;font-size:15px;margin:6px 0 4px}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:700}
+.note{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;line-height:1.4}
+.shield{background:#f0fdf6;border:1px solid #c8f0da;color:#05603a;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4}
+.err{color:var(--bad);font-size:13px;margin-top:6px;font-weight:600}
+.center{text-align:center}.big{font-size:54px;line-height:1}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ece9fb;display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .in{max-width:460px;width:100%;display:flex}.tabs button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--muted);font-family:inherit;cursor:pointer}
+.tabs button span{display:block;font-size:20px;margin-bottom:2px}.tabs button.on{color:var(--brand)}
+.lb{display:flex;align-items:center;gap:10px;margin:10px 0}.lb .nm{width:110px;font-weight:700;font-size:14px}.lb .bar{flex:1}.lb .pc{width:44px;text-align:right;font-weight:800;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f0eefa;vertical-align:top}th{color:var(--muted);font-weight:700}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90%}
+.toast.on{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.hidden{display:none!important}
+.chip{display:inline-block;padding:8px 12px;border-radius:999px;border:1.5px solid #e4e1f5;margin:4px 6px 4px 0;font-weight:700;font-size:14px;background:#fff;cursor:pointer}
+.chip.on{border-color:var(--brand);background:#efecff;color:var(--brand)}
+.muted{color:var(--muted)}.mt{margin-top:12px}.mb0{margin-bottom:0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabs" id="tabs"><div class="in">
+  <button data-tab="me" class="on"><span>🪪</span>My card</button>
+  <button data-tab="team"><span>👥</span>Team</button>
+  <button data-tab="hr"><span>📊</span>HR view</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+/* CardCheck prototype - all data is fictional demo data. No backend; state lives in localStorage. */
+const POLICY_START = '2027-04-01';
+const DEMO_TODAY = '2027-03-01'; // the prototype pretends today is 1 Mar 2027 (inside the renewal window)
+function demoNow(){ return DEMO_TODAY+'T'+new Date().toTimeString().slice(0,8); }
+const STORE_KEY = 'cardcheck_demo_v1';
+const RELS = {spouse:'Spouse', child:'Child', parent:'Parent', parent_in_law:'Parent-in-law'};
+const AGE_RULES = {employee:[18,70], spouse:[18,80], child:[0,25], parent:[35,100], parent_in_law:[35,100]};
+
+function seed(){
+  // Fictional companies/people. Some records carry the kinds of errors HR sheets usually have.
+  const C = (code,name,teams)=>({code,name,teams});
+  const companies = [C('ACM','Acme Robotics (demo)',['Engineering','Sales','Design','Ops']), C('BLU','Bluefin Foods (demo)',['Kitchen Ops','Finance','Marketing'])];
+  const E = (co,token,empId,name,dob,gender,team,declared,deps,verified)=>({co,token,empId,name,dob,gender,team,declared,deps:deps||[],verified:!!verified,verifiedAt:verified?'2027-02-20T10:00:00':null});
+  const D = (rel,name,dob,gender)=>({id:Math.random().toString(36).slice(2,9),rel,name,dob,gender});
+  const employees = [
+    E('ACM','acm-7f3k','ACM-1001','Riya Kapoor','1994-03-12','F','Engineering',2,[D('spouse','Arjun Kapoor','1992-11-02','M'),D('child','Mira Kapoor','2021-06-15','F')],true),
+    E('ACM','acm-2q9d','ACM-1002','Kabir Menon','12/07/1990','M','Engineering',1,[],false),
+    E('ACM','acm-8z1w','ACM-1003','Ananya Rao','1997-02-30','F','Engineering',0,[],false),
+    E('ACM','acm-4m6p','ACM-1004','Dev Malhotra','1989-09-21','M','Engineering',3,[D('spouse','Neha Malhotra','1990-01-08','F'),D('child','Ishaan Malhotra','2018-04-04','M'),D('child','Tara Malhotra','2020-12-19','F')],true),
+    E('ACM','acm-5t2r','ACM-1005','Sana Iqbal','1995-05-05','F','Engineering',2,[D('parent','Farah Iqbal','1966-08-14','F'),D('parent','Imran Iqbal','1963-02-27','M')],true),
+    E('ACM','acm-9c4h','ACM-1006','Vikram Shetty','2011-01-10','M','Sales',1,[D('spouse','Pooja Shetty','1993-07-07','F')],false),
+    E('ACM','acm-3j7n','ACM-1007','Meera Pillai','1991-10-30','F','Sales',0,[],true),
+    E('ACM','acm-6b8v','ACM-1007','Rohan Das','1993-04-18','M','Sales',2,[D('spouse','Kavya Das','1994-09-09','F')],false),
+    E('ACM','acm-1x5s','ACM-1009','Aditi Joshi','1996-12-01','F','Sales',0,[],true),
+    E('ACM','acm-7y2e','ACM-1010','Nikhil Bose','1988-06-25','M','Design',2,[D('spouse','Leela Bose','1989-03-03','F'),D('child','Arya Bose','2016-10-10','F')],true),
+    E('ACM','acm-2l9u','ACM-1011','Ira Chawla','1999-08-08','F','Design',0,[],true),
+    E('ACM','acm-4k1o','ACM-1012','Samar Gill','1992-02-14','M','Design',1,[D('child','Zoya Gill','1985-05-05','F')],false),
+    E('ACM','acm-8p3i','ACM-1013','Tanvi Desai','1998-07-19','F','Ops',0,[],false),
+    E('ACM','acm-5w6q','ACM-1014','Arnav Sethi','1990-11-11','M','Ops',2,[D('spouse','Ritu Sethi','1991-12-12','F'),D('child','Kian Sethi','2019-01-01','M')],true),
+    E('ACM','acm-3e8r','ACM-1015','Diya Nair','1994-01-26','F','Ops',1,[],false),
+    E('BLU','blu-6a2s','BLU-201','Farhan Ali','1987-04-04','M','Kitchen Ops',2,[D('spouse','Huma Ali','1988-08-08','F'),D('child','Ayaan Ali','2015-03-03','M')],true),
+    E('BLU','blu-9d4f','BLU-202','Lakshmi Iyer','1993-09-09','F','Kitchen Ops',0,[],false),
+    E('BLU','blu-1g7h','BLU-203','Manav Kohli','1991-05-15','M','Finance',1,[D('spouse','Simran Kohli','1992-06-16','F')],true),
+    E('BLU','blu-4j5k','BLU-204','Prisha Sen','1996-10-21','F','Finance',0,[],false),
+    E('BLU','blu-8l3z','BLU-205','Yash Thakur','1989-12-31','M','Marketing',2,[],false),
+    E('BLU','blu-2x6c','BLU-206','Naina Verma','1997-03-17','F','Marketing',0,[],true),
+  ];
+  return {companies, employees, nudges:{}, current:null};
+}
+let S = load();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(STORE_KEY)); if(s&&s.employees) return s; }catch(e){} return seed(); }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function resetDemo(){ localStorage.removeItem(STORE_KEY); S=seed(); save(); location.hash=''; tab='me'; render(); toast('Demo data reset'); }
+
+/* ---------- helpers ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function isoValid(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(s||'')) return false; const [y,m,d]=s.split('-').map(Number); const dt=new Date(Date.UTC(y,m-1,d)); return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d; }
+function ageOn(dob, on=POLICY_START){ const [y,m,d]=dob.split('-').map(Number); const [Y,M,Dd]=on.split('-').map(Number); let a=Y-y; if(M<m||(M===m&&Dd<d)) a--; return a; }
+function fmtDob(s){ if(!isoValid(s)) return s||'-'; const [y,m,d]=s.split('-'); return `${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${y}`; }
+function initials(n){ return (n||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase(); }
+function color(n){ let h=0; for(const c of n||'') h=(h*31+c.charCodeAt(0))%360; return `hsl(${h} 70% 55%)`; }
+function daysLeft(){ const now=new Date(DEMO_TODAY+'T00:00:00'); const t=new Date(POLICY_START+'T00:00:00'); return Math.max(0,Math.round((t-now)/864e5)); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+function confetti(){ const c=document.createElement('div'); c.className='confetti'; const cols=['#5b3df5','#ff7a59','#12b76a','#fdb022','#8f6bff']; for(let i=0;i<70;i++){ const p=document.createElement('i'); p.style.left=Math.random()*100+'%'; p.style.background=cols[i%5]; p.style.animationDelay=(Math.random()*.5)+'s'; c.appendChild(p);} document.body.appendChild(c); setTimeout(()=>c.remove(),2400); }
+function company(code){ return S.companies.find(c=>c.code===code); }
+function me(){ return S.employees.find(e=>e.token===S.current); }
+function teamOf(e){ return S.employees.filter(x=>x.co===e.co&&x.team===e.team); }
+function pct(list){ return list.length? Math.round(100*list.filter(x=>x.verified).length/list.length):0; }
+function link(e){ return location.href.split('#')[0]+'#t='+e.token; }
+
+/* ---------- validation (also used by HR export) ---------- */
+function issuesFor(e){
+  const out=[]; const co=S.employees.filter(x=>x.co===e.co);
+  if(!e.name||e.name.trim().split(/\s+/).length<2) out.push({k:'name',sev:'bad',msg:'Full name missing (first + last)'});
+  if(!isoValid(e.dob)) out.push({k:'dob',sev:'bad',msg:`DOB not a valid date (${e.dob||'blank'})`});
+  else { const a=ageOn(e.dob),[lo,hi]=AGE_RULES.employee; if(a<lo||a>hi) out.push({k:'age',sev:'bad',msg:`Employee age ${a} outside ${lo}-${hi}`}); }
+  if(!['M','F','O'].includes(e.gender)) out.push({k:'gender',sev:'bad',msg:'Gender missing'});
+  if(co.filter(x=>x.empId===e.empId).length>1) out.push({k:'dup',sev:'bad',msg:`Duplicate employee ID ${e.empId}`});
+  if(e.deps.length<e.declared) out.push({k:'missing',sev:'warn',msg:`HR file says ${e.declared} dependent(s), ${e.deps.length} added`});
+  if(e.deps.filter(d=>d.rel==='spouse').length>1) out.push({k:'spouse',sev:'bad',msg:'More than one spouse'});
+  e.deps.forEach(d=>{
+    if(!d.name||!d.name.trim()) out.push({k:'dname',sev:'bad',msg:`${RELS[d.rel]}: name missing`});
+    if(!isoValid(d.dob)) out.push({k:'ddob',sev:'bad',msg:`${RELS[d.rel]} ${d.name}: DOB invalid`});
+    else { const a=ageOn(d.dob),[lo,hi]=AGE_RULES[d.rel]; if(a<lo||a>hi) out.push({k:'dage',sev:'bad',msg:`${RELS[d.rel]} ${d.name}: age ${a} outside ${lo}-${hi}`});
+      if(d.rel==='child'&&isoValid(e.dob)&&ageOn(e.dob)-a<15) out.push({k:'dage',sev:'bad',msg:`Child ${d.name}: less than 15 years younger than employee`}); }
+  });
+  if(!e.verified) out.push({k:'unverified',sev:'warn',msg:'Employee has not verified yet'});
+  return out;
+}
+function dobIssues(dob, rel){ if(!isoValid(dob)) return 'Please pick a real date'; const a=ageOn(dob),[lo,hi]=AGE_RULES[rel]; if(a<lo||a>hi) return `Age on 1 Apr would be ${a} - that looks off for a ${rel==='employee'?'employee':RELS[rel].toLowerCase()} (${lo}-${hi})`; return ''; }
+
+/* ---------- router ---------- */
+let tab='me', step='pick', editDep=null;
+function fromHash(){ const m=location.hash.match(/t=([\w-]+)/); if(m){ const e=S.employees.find(x=>x.token===m[1]); if(e){ S.current=e.token; save(); step=e.verified?'done':'hello'; tab='me'; } else { toast('That link has expired - pick your name instead'); } } }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; render(); window.scrollTo(0,0); });
+window.addEventListener('hashchange',()=>{ fromHash(); render(); });
+
+function opsFooter(){
+  let href='tracker/';
+  if(location.protocol!=='file:'){
+    let path=location.pathname;
+    if(path.endsWith('/index.html')) path=path.slice(0,-'/index.html'.length);
+    else if(!path.endsWith('/')) path+='/';
+    href=path+'tracker/';
+  }
+  return `<footer class="foot"><a href="${href}">Ops pipeline tracker</a></footer>`;
+}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const app=$('#app');
+  if(tab==='hr') app.innerHTML=viewHR();
+  else if(tab==='team') app.innerHTML=viewTeam();
+  else app.innerHTML=viewMe();
+  app.insertAdjacentHTML('beforeend', opsFooter());
+  bind();
+}
+function hero(title,sub){ return `<header class="hero"><div class="brandrow"><div class="logo"><i>✓</i>CardCheck</div><span class="demo">DEMO · dummy data</span></div><h1>${title}</h1><p>${sub}</p></header>`; }
+
+/* ---------- employee views ---------- */
+function viewMe(){
+  const e=me();
+  if(!e||step==='pick') return viewPick();
+  const team=teamOf(e), p=pct(team), first=esc(e.name.split(' ')[0]);
+  const proof=`<div class="card proof"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><b>${p}% of ${esc(e.team)}</b> has checked their e-card details${p>=50?' 🔥':''}<div class="sub mb0">${team.filter(x=>x.verified).length} of ${team.length} teammates done</div></div></div>`;
+  const steps=n=>`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+  if(step==='hello') return hero(`Hi ${first} 👋 your health e-card is almost ready`,`Cover starts 1 April · ${daysLeft()} days to go. 3 quick checks, about 60 seconds.`)+`<div class="wrap">
+    <div class="card"><h2>Why this matters</h2><p class="sub">If your name or birthday is wrong, the insurer rejects the card - and a hospital can't give you or your family cashless treatment.</p>
+    <button class="btn primary" data-go="details">Let's check ✨</button></div>${proof}
+    <div class="card shield">🔒 We only ask for name, date of birth, gender and who is in your family. <b>Never</b> health conditions, reports or medicines. Teammates only see <i>whether</i> you finished - never your details.</div>
+    <button class="btn ghost" data-go="pick">Not ${first}? Switch person</button></div>`;
+  if(step==='details') return hero('Step 1 · Is this you?','Exactly as on your Aadhaar / PAN, so the insurer matches it.')+`<div class="wrap"><div class="card">${steps(1)}
+    <label for="f-name">Full name</label><input id="f-name" value="${esc(e.name)}" autocomplete="name">
+    <label for="f-dob">Date of birth</label><input id="f-dob" type="date" value="${isoValid(e.dob)?e.dob:''}" max="2027-04-01">
+    ${!isoValid(e.dob)?`<div class="err">HR's file has "${esc(e.dob)}" - not a real date. Please pick yours.</div>`:''}
+    <label>Gender</label><div id="f-gender">${[['F','Female'],['M','Male'],['O','Other']].map(([v,l])=>`<span class="chip ${e.gender===v?'on':''}" data-g="${v}">${l}</span>`).join('')}</div>
+    <div class="err hidden" id="f-err"></div>
+    <div class="row mt"><button class="btn ghost" data-go="hello">Back</button><button class="btn primary" id="save-details">Looks right →</button></div></div></div>`;
+  if(step==='family') { const fam=e.deps.map(d=>`<li><div class="av" style="background:${color(d.name)}">${initials(d.name)}</div><div class="grow"><b>${esc(d.name)}</b><span>${RELS[d.rel]} · ${fmtDob(d.dob)}${dobIssues(d.dob,d.rel)?' · <span style="color:var(--bad)">check DOB</span>':''}</span></div><button class="btn ghost small" data-edit="${d.id}">Edit</button></li>`).join('');
+    return hero('Step 2 · Who else is covered?','Spouse, children and parents on your plan. Missing family = no e-card for them.')+`<div class="wrap"><div class="card">${steps(2)}
+    ${e.deps.length?`<ul class="list">${fam}</ul>`:`<p class="sub">No family members added yet.</p>`}
+    ${e.declared>e.deps.length?`<div class="pill warn mt">HR's file says ${e.declared} family member(s) - you have ${e.deps.length}</div>`:''}
+    <div class="row mt"><button class="btn ghost" data-add="spouse">+ Spouse</button><button class="btn ghost" data-add="child">+ Child</button><button class="btn ghost" data-add="parent">+ Parent</button></div>
+    <div class="row mt"><button class="btn ghost" data-go="details">Back</button><button class="btn primary" data-go="confirm">Next →</button></div></div>
+    <div class="card note">💡 Only add people your company plan covers. Not sure? Ask HR - the app never guesses.</div></div>`; }
+  if(step==='dep') { const d=editDep; return hero(d.isNew?`Add ${RELS[d.rel].toLowerCase()}`:`Edit ${esc(d.name)}`,'Name and date of birth exactly as on their ID.')+`<div class="wrap"><div class="card">
+    <label for="d-rel">Relationship</label><select id="d-rel">${Object.entries(RELS).map(([k,v])=>`<option value="${k}" ${d.rel===k?'selected':''}>${v}</option>`).join('')}</select>
+    <label for="d-name">Full name</label><input id="d-name" value="${esc(d.name)}">
+    <label for="d-dob">Date of birth</label><input id="d-dob" type="date" value="${isoValid(d.dob)?d.dob:''}" max="2027-04-01">
+    <label>Gender</label><div id="d-gender">${[['F','Female'],['M','Male'],['O','Other']].map(([v,l])=>`<span class="chip ${d.gender===v?'on':''}" data-g="${v}">${l}</span>`).join('')}</div>
+    <div class="err hidden" id="d-err"></div>
+    <div class="row mt">${d.isNew?`<button class="btn ghost" data-go="family">Cancel</button>`:`<button class="btn danger" id="d-del">Remove</button>`}<button class="btn primary" id="d-save">Save</button></div></div></div>`; }
+  if(step==='confirm') { const iss=issuesFor({...e,verified:true}).filter(i=>i.sev==='bad'&&i.k!=='dup');
+    return hero('Step 3 · All good?','One tap and HR gets a clean record for the insurer.')+`<div class="wrap"><div class="card">${steps(3)}
+    <dl class="kv"><dt>Name</dt><dd>${esc(e.name)}</dd><dt>Born</dt><dd>${fmtDob(e.dob)}</dd><dt>Gender</dt><dd>${{F:'Female',M:'Male',O:'Other'}[e.gender]||'-'}</dd><dt>Family</dt><dd>${e.deps.length?e.deps.map(d=>esc(d.name)+' ('+RELS[d.rel]+')').join(', '):'Just me'}</dd></dl>
+    ${iss.length?`<div class="err">Fix before confirming:<br>${iss.map(i=>'• '+esc(i.msg)).join('<br>')}</div>`:''}
+    <button class="btn primary mt" id="confirm" ${iss.length?'disabled style="opacity:.5"':''}>Yes, this is right ✅</button>
+    <button class="btn ghost mt" data-go="family">Edit family</button></div></div>`; }
+  if(step==='done') { const pending=team.filter(x=>!x.verified&&x.token!==e.token); const rank=team.filter(x=>x.verified).sort((a,b)=>(a.verifiedAt||'').localeCompare(b.verifiedAt||'')).findIndex(x=>x.token===e.token)+1; const n=S.nudges[e.token]||0;
+    return hero(`You're covered, ${first} 🎉`,`Your details are locked in for the 1 April e-card.`)+`<div class="wrap">
+    <div class="card center"><div class="big">🛡️</div><h2 class="mt">${e.deps.length?'Family Protector':'Card Ready'} badge</h2><p class="sub">You were #${rank||1} on ${esc(e.team)} to finish${e.deps.length?` and you covered ${e.deps.length} family member${e.deps.length>1?'s':''}`:''}.</p>
+    <div class="bar"><i style="width:${p}%"></i></div><p class="sub mt mb0"><b>${p}%</b> of ${esc(e.team)} done · ${pending.length} to go</p></div>
+    <div class="card"><h3>Help your team get to 100% 💪</h3><p class="sub">${n?`You've nudged ${n} colleague${n>1?'s':''} - thank you!`:'A WhatsApp from a teammate works better than any HR email.'}</p>
+    <a class="btn wa" id="share-all" href="${waLink(null,e)}" target="_blank" rel="noopener">Share with team on WhatsApp</a>
+    ${pending.length?`<ul class="list mt">${pending.map(x=>`<li><div class="av" style="background:${color(x.name)}">${initials(x.name)}</div><div class="grow"><b>${esc(x.name)}</b><span>not checked yet</span></div><a class="btn ghost small" data-nudge="${x.token}" href="${waLink(x,e)}" target="_blank" rel="noopener">Nudge</a></li>`).join('')}</ul>`:'<div class="pill ok mt">Your whole team is done 🏆</div>'}</div>
+    <button class="btn ghost" data-go="details">Change my details</button></div>`; }
+  return viewPick();
+}
+function waLink(target,from){ const who=target?target.name.split(' ')[0]:'team'; const url=target?link(target):location.href.split('#')[0];
+  const txt=`Hey ${who}! Our new health insurance e-cards start 1 April. It takes 60 seconds to check your name, birthday and family so nobody gets stuck at a hospital: ${url} - ${from.name.split(' ')[0]} ✅`;
+  return 'https://wa.me/?text='+encodeURIComponent(txt); }
+function viewPick(){
+  const co=S.companies; const sel=S._pickCo||co[0].code; const emps=S.employees.filter(e=>e.co===sel);
+  return hero('Your 1 April health e-card is almost ready','Check your details in 60 seconds so you and your family can use cashless treatment from day one.')+`<div class="wrap">
+  <div class="card"><h2>Who are you?</h2><p class="sub">In real life you'd open this from a personal link sent by HR. For the demo, pick a company and a person.</p>
+  <label for="p-co">Company</label><select id="p-co">${co.map(c=>`<option value="${c.code}" ${c.code===sel?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="p-emp">Employee</label><select id="p-emp">${emps.map(e=>`<option value="${e.token}">${esc(e.name)} · ${esc(e.team)}${e.verified?' ✓':''}</option>`).join('')}</select>
+  <button class="btn primary mt" id="p-go">Continue</button></div>
+  <div class="card"><h3>Company progress</h3>${S.companies.map(c=>{const l=S.employees.filter(e=>e.co===c.code),p=pct(l);return `<div class="lb"><div class="nm">${esc(c.name.replace(' (demo)',''))}</div><div class="bar"><i style="width:${p}%"></i></div><div class="pc">${p}%</div></div>`}).join('')}</div>
+  <div class="card note">🧪 Demo links: <a href="#t=acm-2q9d">#t=acm-2q9d</a> (wrong DOB format), <a href="#t=acm-8z1w">#t=acm-8z1w</a> (impossible date). <button class="btn ghost small" id="reset" style="margin-left:auto">Reset demo</button></div></div>`;
+}
+function viewTeam(){
+  const e=me(); const co=e?e.co:(S._pickCo||'ACM'); const teams=company(co).teams.map(t=>{const l=S.employees.filter(x=>x.co===co&&x.team===t);return {t,p:pct(l),n:l.length,d:l.filter(x=>x.verified).length}}).sort((a,b)=>b.p-a.p);
+  return hero('Team leaderboard 🏆',`${esc(company(co).name)} · first team to 100% gets the HR shout-out.`)+`<div class="wrap"><div class="card">${teams.map((x,i)=>`<div class="lb"><div class="nm">${['🥇','🥈','🥉'][i]||'  '} ${esc(x.t)}</div><div class="bar"><i style="width:${x.p}%"></i></div><div class="pc">${x.p}%</div></div><div class="sub" style="margin:-6px 0 6px 0">${x.d}/${x.n} done</div>`).join('')}</div>
+  <div class="card note">👀 Only shows who has <i>finished</i> - never anyone's birthday, family or health.</div></div>`;
+}
+
+/* ---------- HR view ---------- */
+function viewHR(){
+  const co=S._hrCo||'ACM'; const list=S.employees.filter(e=>e.co===co); const rows=list.map(e=>({e,iss:issuesFor(e)}));
+  const ready=rows.filter(r=>!r.iss.some(i=>i.sev==='bad')&&r.e.verified).length;
+  const teams=company(co).teams.map(t=>{const l=list.filter(x=>x.team===t);return {t,p:pct(l),n:l.length,d:l.filter(x=>x.verified).length}}).sort((a,b)=>b.p-a.p);
+  const lives=list.reduce((s,e)=>s+1+e.deps.length,0);
+  return hero('HR view · data health',`${esc(company(co).name)} · send to Nova only when it's clean.`)+`<div class="wrap">
+  <div class="card"><label for="hr-co" style="margin-top:0">Company</label><select id="hr-co">${S.companies.map(c=>`<option value="${c.code}" ${c.code===co?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <div class="row mt"><div><div class="big" style="font-size:30px">${pct(list)}%</div><div class="sub mb0">employees verified</div></div><div><div class="big" style="font-size:30px">${ready}/${list.length}</div><div class="sub mb0">upload-ready</div></div><div><div class="big" style="font-size:30px">${lives}</div><div class="sub mb0">lives</div></div></div></div>
+  <div class="card"><h3>Completion by team</h3>${teams.map((x,i)=>`<div class="lb"><div class="nm">${['🥇','🥈','🥉'][i]||''} ${esc(x.t)}</div><div class="bar"><i style="width:${x.p}%"></i></div><div class="pc">${x.p}%</div></div>`).join('')}
+  <a class="btn wa mt" href="https://wa.me/?text=${encodeURIComponent('Team update: '+teams.map(x=>x.t+' '+x.p+'%').join(', ')+'. Please check your health e-card details today - 60 seconds: '+location.href.split('#')[0])}" target="_blank" rel="noopener">Post leaderboard to WhatsApp group</a></div>
+  <div class="card"><h3>Validation checks</h3><table><thead><tr><th>Employee</th><th>Issues</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.e.name)}</b><br><span class="muted">${esc(r.e.empId)} · ${esc(r.e.team)}</span></td><td>${r.iss.length?r.iss.map(i=>`<span class="pill ${i.sev}" style="margin:2px 0">${esc(i.msg)}</span>`).join('<br>'):'<span class="pill ok">Clean ✓</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Export for Nova</h3><p class="sub">One row per life. Clean file = verified and passing every check. Exceptions file lists what still needs fixing.</p>
+  <button class="btn primary" id="exp-clean">⬇ Download clean CSV (${rows.filter(r=>r.e.verified&&!r.iss.some(i=>i.sev==='bad')).reduce((s,r)=>s+1+r.e.deps.length,0)} lives)</button>
+  <button class="btn ghost mt" id="exp-exc">⬇ Download exceptions CSV</button></div>
+  <div class="card note">🔒 HR sees completion and data checks only. No health information is ever collected or shown.</div></div>`;
+}
+function csvCell(v){ v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function buildCSV(co,mode){
+  const head=['client_code','employee_id','member_id','relationship','full_name','date_of_birth','gender','age_on_policy_start','employee_verified','verified_at','validation_status','validation_notes'];
+  const out=[head.join(',')];
+  S.employees.filter(e=>e.co===co).forEach(e=>{
+    const iss=issuesFor(e); const bad=iss.some(i=>i.sev==='bad'); const clean=e.verified&&!bad;
+    if((mode==='clean')!==clean) return;
+    const notes=iss.map(i=>i.msg).join('; ');
+    const status=clean?(iss.length?'OK_WITH_NOTE':'OK'):'FIX_REQUIRED';
+    const row=(mid,rel,n,dob,g)=>[co,e.empId,mid,rel,n.trim().replace(/\s+/g,' '),isoValid(dob)?dob:dob,g,isoValid(dob)?ageOn(dob):'',e.verified?'Y':'N',e.verifiedAt||'',status,notes];
+    out.push(row(e.empId+'-00','Self',e.name,e.dob,e.gender).map(csvCell).join(','));
+    e.deps.forEach((d,i)=>out.push(row(e.empId+'-'+String(i+1).padStart(2,'0'),RELS[d.rel],d.name,d.dob,d.gender).map(csvCell).join(',')));
+  });
+  return out.join('\n');
+}
+function download(name,text){ const b=new Blob([text],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+
+/* ---------- events ---------- */
+function bind(){
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ step=b.dataset.go; render(); window.scrollTo(0,0); });
+  const pc=$('#p-co'); if(pc) pc.onchange=()=>{ S._pickCo=pc.value; save(); render(); };
+  const pg=$('#p-go'); if(pg) pg.onclick=()=>{ S.current=$('#p-emp').value; save(); const e=me(); step=e.verified?'done':'hello'; render(); };
+  const rs=$('#reset'); if(rs) rs.onclick=resetDemo;
+  document.querySelectorAll('#f-gender .chip,#d-gender .chip').forEach(c=>c.onclick=()=>{ c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on'); });
+  const sd=$('#save-details'); if(sd) sd.onclick=()=>{ const e=me(); const name=$('#f-name').value.trim(), dob=$('#f-dob').value, g=($('#f-gender .chip.on')||{}).dataset?.g;
+    const err=!name||name.split(/\s+/).length<2?'Please enter your first and last name':(dobIssues(dob,'employee')||(!g?'Please pick a gender':''));
+    if(err){ const el=$('#f-err'); el.textContent=err; el.classList.remove('hidden'); return; }
+    e.name=name; e.dob=dob; e.gender=g; save(); step='family'; render(); window.scrollTo(0,0); };
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ editDep={id:Math.random().toString(36).slice(2,9),rel:b.dataset.add,name:'',dob:'',gender:'',isNew:true}; step='dep'; render(); });
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ editDep={...me().deps.find(d=>d.id===b.dataset.edit),isNew:false}; step='dep'; render(); });
+  const ds=$('#d-save'); if(ds) ds.onclick=()=>{ const e=me(); const rel=$('#d-rel').value, name=$('#d-name').value.trim(), dob=$('#d-dob').value, g=($('#d-gender .chip.on')||{}).dataset?.g;
+    let err=!name?'Please enter their full name':(dobIssues(dob,rel)||(!g?'Please pick a gender':''));
+    if(!err&&rel==='spouse'&&e.deps.some(d=>d.rel==='spouse'&&d.id!==editDep.id)) err='You already added a spouse';
+    if(!err&&rel==='child'&&isoValid(e.dob)&&ageOn(e.dob)-ageOn(dob)<15) err='A child should be at least 15 years younger than you - check the date';
+    if(err){ const el=$('#d-err'); el.textContent=err; el.classList.remove('hidden'); return; }
+    const d={id:editDep.id,rel,name,dob,gender:g}; const i=e.deps.findIndex(x=>x.id===d.id); if(i>=0) e.deps[i]=d; else e.deps.push(d);
+    save(); step='family'; render(); toast(`${name.split(' ')[0]} saved`); };
+  const dd=$('#d-del'); if(dd) dd.onclick=()=>{ const e=me(); e.deps=e.deps.filter(x=>x.id!==editDep.id); save(); step='family'; render(); toast('Removed'); };
+  const cf=$('#confirm'); if(cf) cf.onclick=()=>{ const e=me(); e.verified=true; e.verifiedAt=demoNow(); save(); step='done'; render(); confetti(); window.scrollTo(0,0); };
+  document.querySelectorAll('[data-nudge]').forEach(a=>a.addEventListener('click',()=>{ const e=me(); S.nudges[e.token]=(S.nudges[e.token]||0)+1; save(); setTimeout(()=>{render();toast('Nudge sent 🙌');},300); }));
+  const hc=$('#hr-co'); if(hc) hc.onchange=()=>{ S._hrCo=hc.value; save(); render(); };
+  const ec=$('#exp-clean'); if(ec) ec.onclick=()=>{ const co=S._hrCo||'ACM'; download(`nova_upload_${co}_clean.csv`,buildCSV(co,'clean')); toast('Clean file downloaded'); };
+  const ex=$('#exp-exc'); if(ex) ex.onclick=()=>{ const co=S._hrCo||'ACM'; download(`nova_upload_${co}_exceptions.csv`,buildCSV(co,'exceptions')); toast('Exceptions file downloaded'); };
+}
+window.CardCheck={buildCSV,issuesFor,resetDemo}; // exposed for testing
+fromHash(); if(!me()) step='pick'; else if(step==='pick') step=me().verified?'done':'hello';
+render();
+</script>
+</body>
+</html>
