@@ -123,7 +123,7 @@ export function planInputs() {
     hireOn: 1,
     hires: 10,
     hireMax: 10,
-    hireDate: '2027-03-06',
+    hireDate: '2027-03-01',
     lead: 5,
     rampDays: 6,
     rampPct: 0.5,

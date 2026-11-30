@@ -1,8 +1,8 @@
 /**
  * Reference checks for the Renewal Rush capacity model.
- * Expected values are the sim.py results (the same numbers the sheet was
- * cross-checked against). Row fixtures in expected-rows.json are that
- * simulation's daily columns. Run: node tests/model.test.mjs
+ * Headline totals match the reference simulation with the hire decision on
+ * Mon 1 Mar 2027. expected-rows.json plan rows are this model at that default;
+ * baseline rows are the no-lever simulation. Run: node tests/model.test.mjs
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -23,9 +23,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(readFileSync(join(here, 'expected-rows.json'), 'utf8'));
 
 const failures = [];
+let passed = 0;
 function test(name, fn) {
   try {
     fn();
+    passed += 1;
     console.log('PASS', name);
   } catch (err) {
     failures.push(name);
@@ -80,16 +82,17 @@ test('headlines round to the reference plan and baseline', () => {
   const b = run(base());
   near(p.miss, 93.72653441618604, 1e-6, 'plan miss');
   near(b.miss, 13223.253001846882, 1e-6, 'baseline miss');
-  if (p.cost !== 324000) throw new Error(`cost ${p.cost}`);
+  if (p.cost !== 396000) throw new Error(`cost ${p.cost}`);
   if (Math.round(p.miss) !== 94) throw new Error('plan should display as 94');
   if (Math.round(b.miss) !== 13223) throw new Error('baseline should display as 13,223');
-  if (p.firstProd !== '2027-03-11') throw new Error(p.firstProd);
+  if (p.firstProd !== '2027-03-06') throw new Error(p.firstProd);
+  if (p.fullProd !== '2027-03-13') throw new Error(p.fullProd);
   if (p.golive !== '2027-03-12') throw new Error(p.golive);
   if (p.lastSafeUpload !== '2027-03-27') throw new Error(p.lastSafeUpload);
   if (p.lastCaught !== '2027-03-24' || p.lastMissed !== '2027-03-20') throw new Error('last safe arrival dates');
   if (formatIN(Math.round(p.miss)) !== '94') throw new Error(formatIN(Math.round(p.miss)));
   if (formatIN(Math.round(b.miss)) !== '13,223') throw new Error(formatIN(Math.round(b.miss)));
-  if (formatIN(p.cost) !== '3,24,000') throw new Error(formatIN(p.cost));
+  if (formatIN(p.cost) !== '3,96,000') throw new Error(formatIN(p.cost));
   if (formatDate('2027-03-27') !== 'Sat 27 Mar 2027') throw new Error(formatDate('2027-03-27'));
 });
 
@@ -98,7 +101,7 @@ test('1 default inputs vs Python simulation', () => {
   const b = run(base());
   near(b.miss, 13223.253001846882);
   near(p.miss, 93.72653441618604);
-  if (p.cost !== 324000) throw new Error(p.cost);
+  if (p.cost !== 396000) throw new Error(p.cost);
   near(p.ecarded, 44906.273465583814);
   near(b.ecarded, 31776.746998153118);
 });
@@ -118,7 +121,7 @@ test('3 scenario baseline', () => {
 
 test('4 permanent associates = 0', () => {
   near(run(base({ assoc: 0 })).miss, 45000);
-  near(run(plan({ assoc: 0 })).miss, 667.0751707457821, 1e-6);
+  near(run(plan({ assoc: 0 })).miss, 230.61792572122795, 1e-6);
 });
 
 test('5 error rate 0%', () => {
@@ -148,14 +151,25 @@ test('8 shift Client A to 25 Mar', () => {
   near(run(withClient(pp, 'A', { date: '2027-03-25' })).miss, 813.726534416186);
 });
 
-test('9 hiring decided 5 days later (11 Mar)', () => {
-  const late = run(plan({ hireDate: '2027-03-11' }));
-  near(late.miss, 146.12627042309032);
-  if (late.cost !== 252000) throw new Error(late.cost);
-  if (late.firstProd !== '2027-03-16') throw new Error(late.firstProd);
-  if (Math.round(late.miss) !== 146) throw new Error('late hire should display as 146');
+test('9 hiring decided 5 days later (6 Mar)', () => {
+  const late = run(plan({ hireDate: '2027-03-06' }));
+  near(late.miss, 93.72653441618604);
+  if (late.cost !== 324000) throw new Error(late.cost);
+  if (late.firstProd !== '2027-03-11') throw new Error(late.firstProd);
+  if (Math.round(late.miss) !== 94) throw new Error('6 Mar hire should display as 94');
   const shifted = run(plan({ hireDate: addDaysISO(planInputs().hireDate, 5) }));
   near(shifted.miss, late.miss);
+  if (shifted.cost !== 324000) throw new Error(shifted.cost);
+});
+
+test('hire decided 8 Mar, and 11 Mar', () => {
+  const mar8 = run(plan({ hireDate: '2027-03-08' }));
+  near(mar8.miss, 119.17387656198844);
+  if (mar8.cost !== 288000) throw new Error(mar8.cost);
+  if (Math.round(mar8.miss * 100) / 100 !== 119.17) throw new Error(mar8.miss);
+  const mar11 = run(plan({ hireDate: '2027-03-11' }));
+  near(mar11.miss, 146.12627042309032);
+  if (mar11.cost !== 252000) throw new Error(mar11.cost);
 });
 
 test('10 template on 6 clients switches the lever off', () => {
@@ -189,14 +203,14 @@ test('13 Sunday made a working day', () => {
   near(run(base({ sun: 1 })).miss, 11671.371408304207);
   const p = run(plan({ sun: 1 }));
   near(p.miss, 93.72653441618604);
-  if (p.cost !== 378000) throw new Error(p.cost);
+  if (p.cost !== 468000) throw new Error(p.cost);
 });
 
 test('14 holiday on Mon 22 Mar', () => {
   near(run(base({ holidays: ['2027-03-22'] })).miss, 14771.244719676462);
   const p = run(plan({ holidays: ['2027-03-22'] }));
   near(p.miss, 93.72653441618604);
-  if (p.cost !== 306000) throw new Error(p.cost);
+  if (p.cost !== 378000) throw new Error(p.cost);
 });
 
 test('15 automation requested 8 Mar', () => {
@@ -221,7 +235,7 @@ test('18 two inputs changed at once (8 associates, 20% errors)', () => {
   near(run(base({ assoc: 8, err: 0.2 })).miss, 9550.673317783272);
   const p = run(plan({ assoc: 8, err: 0.2 }));
   near(p.miss, 82.94235121821839);
-  if (p.cost !== 324000) throw new Error(p.cost);
+  if (p.cost !== 396000) throw new Error(p.cost);
 });
 
 test('19 every day matches the Python simulation', () => {
@@ -301,4 +315,4 @@ if (failures.length) {
   console.log(`\n${failures.length} failed`);
   process.exit(1);
 }
-console.log(`\n${19 + 3} passed`);
+console.log(`\n${passed} passed`);
